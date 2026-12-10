@@ -45,6 +45,7 @@ public class SFXManager : MonoBehaviour
         CasterAttack,
         DamageVoiceSFX,
         NoDamageEye,
+        NpcStep
         // Add Categories here
     }
 

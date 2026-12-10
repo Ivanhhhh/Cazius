@@ -52,7 +52,6 @@ class ShaderLogo : MonoBehaviour
         _SafeLogoParticles.enabled = false;
         _GameObjectWShader.SetActive(false);
 
-        print ("7SAHDERoff");
     }
 
 
