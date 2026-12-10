@@ -1,25 +1,25 @@
 using UnityEngine;
+using static SFXManager;
 
-[RequireComponent(typeof(NPCController))]
 public class NpcSteps : MonoBehaviour
 {
-    private const float Interval = 0.5f;
+    [SerializeField] private SFXManager.SFXCategoryType _sfx;
+    [SerializeField] private float _interval = 0.5f;
 
-    private NPCController _npc;
+    private Vector3 _lastPosition;
     private float _timer;
-
-    private void Awake() => _npc = GetComponent<NPCController>();
 
     private void Update()
     {
-        if (_npc.Velocity.magnitude < 0.1f) { _timer = 0f; return; }
+        bool isMoving = Vector3.Distance(transform.position, _lastPosition) > 0.001f;
+        _lastPosition = transform.position;
+
+        if (!isMoving) { _timer = 0f; return; }
 
         _timer -= Time.deltaTime;
         if (_timer > 0f) return;
 
-        SFXManager.Instance.PlaySFXAtPosition(SFXManager.SFXCategoryType.CrowDeath, transform.position);
-        _timer = Interval;
-
-        Debug.LogError(_npc.Velocity.magnitude);
+        SFXManager.Instance.PlaySFXAtPosition(_sfx, transform.position);
+        _timer = _interval;
     }
 }
