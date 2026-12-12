@@ -2,8 +2,9 @@ using UnityEngine;
 
 public class NpcRunSteps : MonoBehaviour
 {
-    [SerializeField] private SFXManager.SFXCategoryType _sfx = SFXManager.SFXCategoryType.RunningSteps;
+    [SerializeField] private SFXManager.SFXCategoryType _sfx;
     [SerializeField] private float _interval = 3.6f;
+    [SerializeField] private float volume;
 
     private Vector3 _lastPosition;
     private float _timer;
