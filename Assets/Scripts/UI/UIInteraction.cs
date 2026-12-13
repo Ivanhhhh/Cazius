@@ -2,6 +2,7 @@ using System.Collections;
 using System.Net.Sockets;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class UIInteraction : MonoBehaviour
 {
@@ -49,6 +50,8 @@ public class UIInteraction : MonoBehaviour
 
         DialogUIController.OnDialogOpened += OnDialogOpened;
         DialogUIController.OnDialogClosed += OnDialogClosed;
+
+        InputSystem.onActionChange += OnBindingChanged;
     }
 
     private void OnDisable()
@@ -57,6 +60,8 @@ public class UIInteraction : MonoBehaviour
 
         DialogUIController.OnDialogOpened -= OnDialogOpened;
         DialogUIController.OnDialogClosed -= OnDialogClosed;
+
+        InputSystem.onActionChange -= OnBindingChanged;
     }
 
     private void LateUpdate()
@@ -130,19 +135,14 @@ public class UIInteraction : MonoBehaviour
     private string IsInteractableLocked(bool locked)
     {
         _currentLockedInteractableState = locked;
+        _isLockShown = locked;
 
-        if (locked == true)
+        if (locked)
         {
-            _isLockShown = true;
             return "Locked";
-            //_lockImage.SetActive(true);
         }
-        else
-        {
-            _isLockShown = false;
-            return "F";
-            //_lockImage.SetActive(false);
-        }
+
+        return GetInteractionKey();
     }
 
     private void StartTransition(bool show)
@@ -253,5 +253,38 @@ public class UIInteraction : MonoBehaviour
         {
             Show(_currentInteractable);
         }
+    }
+
+    private string GetInteractionKey()
+    {
+        if (GameInputManager.Instance == null ||
+            GameInputManager.Instance.Controls == null)
+            return "?";
+
+        InputAction action = GameInputManager.Instance.Controls.Player.Interact;
+
+        return action.GetBindingDisplayString(0);
+    }
+
+    private void OnBindingChanged(object obj, InputActionChange change)
+    {
+        if (change != InputActionChange.BoundControlsChanged)
+            return;
+
+        if (GameInputManager.Instance == null ||
+            GameInputManager.Instance.Controls == null)
+            return;
+
+        InputAction action = GameInputManager.Instance.Controls.Player.Interact;
+
+        if (obj != action &&
+            obj != action.actionMap &&
+            obj != action.actionMap.asset)
+            return;
+
+        if (!_shouldBeVisible || _isLockShown)
+            return;
+
+        _interactText.text = GetInteractionKey();
     }
 }
