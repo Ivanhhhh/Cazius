@@ -576,19 +576,18 @@ namespace UnityEngine.InputSystem.Samples.RebindUI
 
         private void Start()
         {
-            LoadActionBinding(); //Modificado
+            //LoadActionBinding(); //Modificado
             UpdateBindingDisplay();
         }
 
         private void SaveActionBinding()
         {
-            var action = RuntimeAction; //Modificado
+            var action = RuntimeAction;
+
             if (action == null || GameInputManager.Instance == null)
                 return;
 
-            var map = action.actionMap;
-            var currentBindings = map.SaveBindingOverridesAsJson();
-            PlayerPrefs.SetString(map.name, currentBindings); // una key por Action Map, no por binding
+            GameInputManager.Instance.SaveBindings(action.actionMap);
         }
 
         private void LoadActionBinding()
@@ -667,30 +666,23 @@ namespace UnityEngine.InputSystem.Samples.RebindUI
 
         public void ResetAllBindingsToDefault()
         {
-            if (GameInputManager.Instance == null || GameInputManager.Instance.Controls == null)
+            if (GameInputManager.Instance == null ||
+                GameInputManager.Instance.Controls == null)
             {
-                Debug.LogWarning("No se pudo resetear: GameInputManager.Instance o Controls es null.");
+                Debug.LogWarning("GameInputManager is not initialized.");
                 return;
             }
 
-            var asset = GameInputManager.Instance.Controls.asset;
+            GameInputManager.Instance.ResetAllBindings();
 
-            foreach (var map in asset.actionMaps)
+            foreach (var ui in FindObjectsByType<RebindActionUI>(
+                FindObjectsSortMode.None))
             {
-                map.RemoveAllBindingOverrides(); // saca los overrides en memoria (vuelve al binding original)
-                PlayerPrefs.DeleteKey(map.name); // borra lo guardado en disco para ese mapa
-            }
-
-            PlayerPrefs.Save();
-
-            // Refresca todas las filas de rebind de la escena para que muestren el default actualizado
-            foreach (var ui in FindObjectsByType<RebindActionUI>(FindObjectsSortMode.None))
-            {
-                ui.m_RuntimeAction = null; // invalida el cache por si acaso
+                ui.m_RuntimeAction = null;
                 ui.UpdateBindingDisplay();
             }
 
-            Debug.Log("Todos los bindings fueron restablecidos a su valor original.");
+            Debug.Log("All bindings have been reset to default.");
         }
     }
 }
