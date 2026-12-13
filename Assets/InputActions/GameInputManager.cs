@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class GameInputManager : MonoBehaviour
 {
@@ -21,6 +22,7 @@ public class GameInputManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         Controls = new PlayerControls();
+        LoadBindings();
         Controls.Player.Enable();
         Controls.UI.Enable();
         Controls.Dialog.Disable();
@@ -79,6 +81,29 @@ public class GameInputManager : MonoBehaviour
         _enablePlayerCoroutine = StartCoroutine(EnablePlayerNextFrame());
     }
 
+    public void SaveBindings(InputActionMap map)
+    {
+        if (map == null)
+            return;
+
+        string currentBindings = map.SaveBindingOverridesAsJson();
+
+        PlayerPrefs.SetString(map.name, currentBindings);
+        PlayerPrefs.Save();
+    }
+
+    public void ResetAllBindings()
+    {
+        foreach (InputActionMap map in Controls.asset.actionMaps)
+        {
+            map.RemoveAllBindingOverrides();
+
+            PlayerPrefs.DeleteKey(map.name);
+        }
+
+        PlayerPrefs.Save();
+    }
+
     private void StopPendingEnablePlayer()
     {
         if (_enablePlayerCoroutine != null)
@@ -96,5 +121,18 @@ public class GameInputManager : MonoBehaviour
     }
 
     void OnDestroy() => Controls.Dispose();
+
+    private void LoadBindings()
+    {
+        foreach (InputActionMap map in Controls.asset.actionMaps)
+        {
+            string savedBindings = PlayerPrefs.GetString(map.name, "");
+
+            if (!string.IsNullOrEmpty(savedBindings))
+            {
+                map.LoadBindingOverridesFromJson(savedBindings);
+            }
+        }
+    }
 
 }
