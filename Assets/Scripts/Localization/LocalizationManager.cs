@@ -9,6 +9,8 @@ public class LocalizationManager : MonoBehaviour
     [SerializeField] private SystemLanguage _currentLanguage = SystemLanguage.English;
     [SerializeField] private DataLocalization[] _localizationData;
 
+    public event System.Action OnLanguageChanged;
+
     private Dictionary<SystemLanguage, Dictionary<string, string>> _translations = new();
 
     public SystemLanguage CurrentLanguage
@@ -55,6 +57,8 @@ public class LocalizationManager : MonoBehaviour
         {
             textComp.ApplyTranslation();
         }
+        OnLanguageChanged?.Invoke();   // ← nuevo
+
     }
 
 }
