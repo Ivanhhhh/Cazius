@@ -13,6 +13,11 @@ public class UIQuestEntry : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     [SerializeField] private Color _defaultColor = Color.white;
     [SerializeField] private Color _completedColor = new Color(1f, 0.84f, 0f);
 
+    [Header("Localization IDs")]
+    [SerializeField] private string _notAcceptedLabelID = "status_not_accepted_quest";
+    [SerializeField] private string _activeLabelID = "status_active_quest";
+    [SerializeField] private string _completedLabelID = "status_completed_quest";
+
     private string _questID;
     private string _questTitleID;
     private string _questTooltipID;
@@ -39,14 +44,18 @@ public class UIQuestEntry : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         bool isCompleted = status == QuestStatus.JustCompleted
                         || status == QuestStatus.Completed;
 
-        _statusText.text = status switch
+        string statusKey = status switch
         {
-            QuestStatus.NotStarted => "Not Accepted",
-            QuestStatus.Active => "Active",
-            QuestStatus.JustCompleted => "Completed",
-            QuestStatus.Completed => "Completed",
+            QuestStatus.NotStarted => _notAcceptedLabelID,
+            QuestStatus.Active => _activeLabelID,
+            QuestStatus.JustCompleted => _completedLabelID,
+            QuestStatus.Completed => _completedLabelID,
             _ => string.Empty
         };
+
+        _statusText.text = string.IsNullOrEmpty(statusKey)
+            ? string.Empty
+            : LocalizationManager.Instance.GetTranslate(statusKey);
 
         _statusText.color = isCompleted ? _completedColor : _defaultColor;
         _newQuestMark.SetActive(!_seen);
@@ -68,5 +77,4 @@ public class UIQuestEntry : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     {
         UITooltip.Instance.Hide();
     }
-
 }
