@@ -54,11 +54,11 @@ MonoBehaviour:
   _titleText: {fileID: 860106455389229401}
   _statusText: {fileID: 6246160586062970464}
   _newQuestMark: {fileID: 5222663920574195026}
-  _tooltip: {fileID: 0}
-  _tooltipText: {fileID: 0}
   _defaultColor: {r: 1, g: 1, b: 1, a: 1}
   _completedColor: {r: 1, g: 0.84, b: 0, a: 1}
-  _animDuration: 0.15
+  _notAcceptedLabelID: status_not_accepted_quest
+  _activeLabelID: status_active_quest
+  _completedLabelID: status_completed_quest
 --- !u!1 &3291346541083197439
 GameObject:
   m_ObjectHideFlags: 0
@@ -68,6 +68,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6040057922196500375}
+  - component: {fileID: 6039101490504657332}
   - component: {fileID: 9193740323342136471}
   - component: {fileID: 6246160586062970464}
   m_Layer: 0
@@ -96,6 +97,19 @@ RectTransform:
   m_AnchoredPosition: {x: 269, y: -0.99989223}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &6039101490504657332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3291346541083197439}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5344551483d3a40be031e5e8d94d8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextSizeApplier
+  _text: {fileID: 6246160586062970464}
 --- !u!222 &9193740323342136471
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -207,6 +221,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 882237243313637893}
+  - component: {fileID: 6815495107263420227}
   - component: {fileID: 2055309114168293495}
   - component: {fileID: 860106455389229401}
   m_Layer: 0
@@ -235,6 +250,19 @@ RectTransform:
   m_AnchoredPosition: {x: -264, y: -3}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &6815495107263420227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8910945852044100860}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5344551483d3a40be031e5e8d94d8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextSizeApplier
+  _text: {fileID: 860106455389229401}
 --- !u!222 &2055309114168293495
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -459,6 +487,9 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2219919866980134898, guid: f9a5f8715f2d0094ca77f66af2e87317, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 9015655055385616391}
+    - targetCorrespondingSourceObject: {fileID: 2219919866980134898, guid: f9a5f8715f2d0094ca77f66af2e87317, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 6983096217552040688}
     - targetCorrespondingSourceObject: {fileID: 2219919866980134898, guid: f9a5f8715f2d0094ca77f66af2e87317, type: 3}
       insertIndex: -1
@@ -474,6 +505,19 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2219919866980134898, guid: f9a5f8715f2d0094ca77f66af2e87317, type: 3}
   m_PrefabInstance: {fileID: 6247649855972051616}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &9015655055385616391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5222663920574195026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5344551483d3a40be031e5e8d94d8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TextSizeApplier
+  _text: {fileID: 5385049700661300659}
 --- !u!222 &6983096217552040688
 CanvasRenderer:
   m_ObjectHideFlags: 0

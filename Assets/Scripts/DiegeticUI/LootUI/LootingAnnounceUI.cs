@@ -87,12 +87,30 @@ public class LootingAnnounceUI : MonoBehaviour
     private IEnumerator ShowOnce(ItemData item)
     {
         if (_itemIconRenderer != null) _itemIconRenderer.sprite = item.icon;
-        if (_itemNameText != null) _itemNameText.text = item.itemName;
+
+        // Traducción del nombre: Item_{ItemType}_DisplayName
+        if (_itemNameText != null)
+            _itemNameText.text = GetItemDisplayName(item);
+
         if (_itemAmountText != null) _itemAmountText.text = "x" + item.value;
 
         yield return FadeAll(0f, 1f, _fadeDuration);
         yield return new WaitForSecondsRealtime(_holdDuration);
         yield return FadeAll(1f, 0f, _fadeDuration);
+    }
+
+    private string GetItemDisplayName(ItemData item)
+    {
+        if (item == null) return string.Empty;
+
+        if (LocalizationManager.Instance != null && !string.IsNullOrEmpty(item.displayName))
+        {
+            string translated = LocalizationManager.Instance.GetTranslate(item.displayName);
+            if (!translated.StartsWith("[Missing ID") && !translated.StartsWith("[No Lang"))
+                return translated;
+        }
+
+        return !string.IsNullOrEmpty(item.itemName) ? item.itemName : item.displayName;
     }
 
     // ====== FADES ======

@@ -28,7 +28,9 @@ public class UIQuestNotification : MonoBehaviour
     [Header("Localization IDs")]
     [SerializeField] private string _mainQuestLabelID = "notification_main_quest";
     [SerializeField] private string _sideQuestLabelID = "notification_side_quest";
-    [SerializeField] private string _completeLabelID = "notification_complete";
+    [SerializeField] private string _mainQuestCompleteLabelID = "notification_complete_main_quest";
+    [SerializeField] private string _sideQuestCompleteLabelID = "notification_complete_side_quest";
+
 
     private Queue<(string questID, bool isComplete)> _queue = new();
     private bool _isPlaying = false;
@@ -86,13 +88,17 @@ public class UIQuestNotification : MonoBehaviour
         QuestDefinition quest = allQuests.Find(q => q.questID == questID);
         if (quest == null) yield break;
 
-        // Set text
-        _questTypeText.text = quest.questType == QuestType.Main
-            ? LocalizationManager.Instance.GetTranslate(_mainQuestLabelID)
-            : LocalizationManager.Instance.GetTranslate(_sideQuestLabelID);
+        bool isMainQuest = quest.questType == QuestType.Main;
+
+        _questTypeText.text = LocalizationManager.Instance.GetTranslate(
+            isMainQuest ? _mainQuestLabelID : _sideQuestLabelID);
+
+        _completeText.text = LocalizationManager.Instance.GetTranslate(
+            isMainQuest ? _mainQuestCompleteLabelID : _sideQuestCompleteLabelID);
 
         _questTitleText.text = LocalizationManager.Instance.GetTranslate(quest.questTitle);
-        _completeText.text = LocalizationManager.Instance.GetTranslate(_completeLabelID);
+
+        _questTypeText.gameObject.SetActive(!isComplete);
         _completeText.gameObject.SetActive(isComplete);
 
         float startX = -_panelWidth - _leftMargin;

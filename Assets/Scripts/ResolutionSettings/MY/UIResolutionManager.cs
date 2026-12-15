@@ -9,14 +9,36 @@ public class UIResolutionsManager : MonoBehaviour
 
      [SerializeField] TMP_Dropdown _resolutionDropdown;
     [SerializeField] TMP_Dropdown _fullscreenDropdown;
+    [Header("Localization IDs")]
+    [SerializeField] private string _fullscreenLabelID = "screen_mode_fullscreen_text";
+    [SerializeField] private string _borderlessLabelID = "screen_mode_borderless_text";
+    [SerializeField] private string _windowedLabelID = "screen_mode_windowed_text";
 
     List<Resolution> _availableResolutions;
 
     List<string> DropDownResolutions = new List<string>();
 
-    void Start()
+    private void Start()
     {
         ResolutionToDropdown();
+        ScreenModeDropdown();
+
+        if (LocalizationManager.Instance != null)
+            LocalizationManager.Instance.OnLanguageChanged += RefreshLocalizedDropdowns;
+    }
+
+    private void OnDestroy()
+    {
+        if (LocalizationManager.Instance != null)
+            LocalizationManager.Instance.OnLanguageChanged -= RefreshLocalizedDropdowns;
+
+        if (_resolutionDropdown != null)
+            _resolutionDropdown.onValueChanged.RemoveListener(OnResolutionChanged);
+        if (_fullscreenDropdown != null)
+            _fullscreenDropdown.onValueChanged.RemoveListener(OnFullscreenChanged);
+    }
+    private void RefreshLocalizedDropdowns()
+    {
         ScreenModeDropdown();
     }
 
@@ -40,21 +62,23 @@ public class UIResolutionsManager : MonoBehaviour
 
 
    public void ScreenModeDropdown()
-  {
-      List<string> options = new List<string>();
-      options.Add("Full Screen");
-      options.Add("borderless window");
-      options.Add("Windowed");
+    {
+        List<string> options = new List<string>
+        {
+            LocalizationManager.Instance.GetTranslate(_fullscreenLabelID),
+            LocalizationManager.Instance.GetTranslate(_borderlessLabelID),
+            LocalizationManager.Instance.GetTranslate(_windowedLabelID)
+        };
 
         _fullscreenDropdown.ClearOptions();
         _fullscreenDropdown.AddOptions(options);
-
         _fullscreenDropdown.SetValueWithoutNotify(ScreenModeToIndex(_storage.LoadScreenMode()));
+        _fullscreenDropdown.RefreshShownValue();
         _fullscreenDropdown.onValueChanged.AddListener(OnFullscreenChanged);
-  }
+    }
 
 
-   void PlaceResolutionOnStart(int width, int height)
+    void PlaceResolutionOnStart(int width, int height)
     {
         for (int i = 0; i < _availableResolutions.Count; i++)  // si el width y height que le paso esta en la coleccion de avaible resolutions retorna i
         {
@@ -109,15 +133,6 @@ void OnFullscreenChanged(int index)
 
     _storage.SaveScreenMode(mode);
     _applier.Apply(_storage.LoadWidth(), _storage.LoadHeight(), mode);
-}
-
-void OnDestroy()
-{
-    if (_resolutionDropdown != null)
-        _resolutionDropdown.onValueChanged.RemoveListener(OnResolutionChanged);
-
-    if (_fullscreenDropdown != null)
-        _fullscreenDropdown.onValueChanged.RemoveListener(OnFullscreenChanged);
 }
 
 }
