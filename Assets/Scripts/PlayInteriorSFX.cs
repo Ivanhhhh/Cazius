@@ -9,22 +9,33 @@ public class PlayInteriorSFX : MonoBehaviour
     public bool IsEnter = true;
     void Start()
     {
-        IsEnter = true;
+        StartCoroutine(WaitBool());
 
     }
 
     void Update()
     {
-        if (IsEnter) StartCoroutine(PlayConvenienceStore());
+        if (IsEnter && SFXManager.Instance != null) StartCoroutine(PlayConvenienceStore());
     }
 
     public IEnumerator PlayConvenienceStore()
     {
-        IsEnter = false;
+        print("se llamo");
 
         SFXManager.Instance.PlaySFXAtPosition(_category, transform.position);
 
+        IsEnter = false;
+
         yield return new WaitForSeconds (clip.length);
+
+        IsEnter = true;
+    }
+
+    public IEnumerator WaitBool()
+    {
+        print("se llamo 2");
+
+        yield return new WaitForSeconds(4);
 
         IsEnter = true;
     }
