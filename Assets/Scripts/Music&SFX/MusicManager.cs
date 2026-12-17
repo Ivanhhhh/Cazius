@@ -9,7 +9,7 @@ public class MusicManager : MonoBehaviour
     {
         MainMenu,
         Eden1,
-        Purgatory1
+        Purgatory1,
     }
 
     // Pair a track enum with an AudioClip
