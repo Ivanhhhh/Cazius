@@ -49,7 +49,8 @@ public class SFXManager : MonoBehaviour
         RunningSteps,
         ConvenienceStore,
         PharmacyAmbience,
-        CoffeShopAmbience
+        CoffeShopAmbience,
+        BurguerShopAmbience
         // Add Categories here
     }
 
