@@ -1,17 +1,15 @@
 using System.Collections;
 using UnityEngine;
 
-public class ConvenienceStore : MonoBehaviour
+public class PlayInteriorSFX : MonoBehaviour
 {
     [SerializeField] private AudioClip clip;
     [SerializeField] private SFXManager.SFXCategoryType _category;
 
-    public bool IsEnter;
+    public bool IsEnter = true;
     void Start()
     {
         IsEnter = true;
-
-        SFXManager.Instance.PlaySFXAtPosition(SFXManager.SFXCategoryType.ConvenienceStore, transform.position);
 
     }
 
