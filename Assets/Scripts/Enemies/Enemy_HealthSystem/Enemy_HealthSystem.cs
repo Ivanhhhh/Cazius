@@ -17,7 +17,7 @@ public class Enemy_HealthSystem : MonoBehaviour, Enemy_Interface_Damage
     public Action<float> OnDamaged;
 
     private bool _isDead;
-
+    public bool IsDead => _isDead;
     [SerializeField] private AngelDemonAnim anim;
     [SerializeField] private DitheredTransparency[] _ditheredTransparencies;
     [SerializeField] private float _fadeDuration;
@@ -132,5 +132,9 @@ public class Enemy_HealthSystem : MonoBehaviour, Enemy_Interface_Damage
 
         Destroy(gameObject);
 
+    }
+    public void ForceDie()
+    {
+        Death();
     }
 }
