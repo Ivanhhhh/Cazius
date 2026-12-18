@@ -8,7 +8,7 @@ public class Enemy_OrbitEnemyAngelPhaseAttackBehaviour : Enemy_OrbitEnemyAngelPh
     private bool _hasAttackedOnce;
     private float _secondAttackReadyTime;
     private float _specialAttackReadyTime;
-    private const float SPECIAL_ATTACK_COOLDOWN = 30f;
+    private const float SPECIAL_ATTACK_COOLDOWN = 50f;
 
     public Enemy_OrbitEnemyAngelPhaseAttackBehaviour(
         Transform transform,
@@ -32,6 +32,7 @@ public class Enemy_OrbitEnemyAngelPhaseAttackBehaviour : Enemy_OrbitEnemyAngelPh
 
     protected override void ExecuteAttack()
     {
+        if (IsBossDead()) return;
         if (_orbitData.IsInSecondPhaseWave2OrMore && Time.time >= _specialAttackReadyTime)
         {
             _specialAttackReadyTime = Time.time + SPECIAL_ATTACK_COOLDOWN;
@@ -54,6 +55,13 @@ public class Enemy_OrbitEnemyAngelPhaseAttackBehaviour : Enemy_OrbitEnemyAngelPh
             DoSecondAttack();
         else
             FireMeteorites();
+    }
+
+    private bool IsBossDead()
+    {
+        if (BossFightManager.Instance != null && BossFightManager.Instance.IsDead) return true;
+        if (_orbitData != null && _orbitData.HealthSystem != null && _orbitData.HealthSystem.IsDead) return true;
+        return false;
     }
 
     private void DoSecondAttack()

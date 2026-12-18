@@ -1,36 +1,28 @@
 using UnityEngine;
 using UnityEngine.VFX;
 using System.Collections;
+using System.Collections.Generic;
 
 public class Tornado : MonoBehaviour
 {
     [Header("Referencias")]
-    [Tooltip("El objeto al que seguirá durante la anticipación (ej. el jugador).")]
     [SerializeField] private Transform targetToFollow;
 
     [Header("Visual Effects")]
-    [Tooltip("GameObject del Visual Effect 1 (Anticipación)")]
     [SerializeField] private VisualEffect anticipationVFX;
 
     [Header("Ataque con Shader _Dissolve")]
-    [Tooltip("El GameObject que tiene el Renderer con el Shader.")]
     [SerializeField] private GameObject attackVisualObject;
     [SerializeField] private string dissolvePropertyName = "_Dissolve";
     [SerializeField] private float dissolveStartValue = 7f;
     [SerializeField] private float dissolveEndValue = 60f;
-
-    [Tooltip("Qué tan rápido el dissolve sube de 7 a 60.")]
     [SerializeField] private float dissolveSpeedIn = 15f;
-
-    [Tooltip("Qué tan rápido el dissolve baja de 60 a 7 después de que los objetos desaparezcan.")]
     [SerializeField] private float dissolveSpeedOut = 10f;
 
     [Header("Objetos a Activar en el Pico del Ataque")]
-    [Tooltip("Los dos objetos que se activarán cuando el dissolve llegue a 60 y esperaremos a que desaparezcan.")]
     [SerializeField] private GameObject[] objectsToActivateAfterDissolveIn;
 
     [Header("Colliders del Ataque")]
-    [Tooltip("Arrastra aquí los GameObjects que contienen los colliders del ataque.")]
     [SerializeField] private GameObject[] colliders;
 
     [Header("Configuración de Tiempos y Movimiento")]
@@ -42,15 +34,16 @@ public class Tornado : MonoBehaviour
     private Renderer _attackRenderer;
     private MaterialPropertyBlock _propertyBlock;
     private float _currentDissolve;
+    private bool _isSequenceRunning = false;
+    private Coroutine _sequenceCoroutine;
+    private readonly List<Enemy_HealthSystem> _activatedEnemies = new List<Enemy_HealthSystem>();
+    private bool _subscribedToBossDie = false;
 
     void Start()
     {
         if (GameManager.Instance != null && GameManager.Instance.Player != null)
-        {
             targetToFollow = GameManager.Instance.Player.transform;
-        }
 
-        // Preparar el Renderer para modificar el shader sin romper el material original
         if (attackVisualObject != null)
         {
             _attackRenderer = attackVisualObject.GetComponentInChildren<Renderer>();
@@ -61,7 +54,39 @@ public class Tornado : MonoBehaviour
             Debug.LogWarning("Falta asignar el attackVisualObject en el Inspector.");
         }
 
-        StartCoroutine(SequenceRoutine());
+        // Suscribirse al evento Die del BossFightManager
+        if (BossFightManager.Instance != null)
+        {
+            BossFightManager.Instance.Die += OnBossDied;
+            _subscribedToBossDie = true;
+        }
+        else
+        {
+            Debug.LogWarning("[Tornado] BossFightManager.Instance es null en Start. " +
+                             "Se intentará suscribir en cuanto esté disponible.");
+            StartCoroutine(WaitAndSubscribeBossDie());
+        }
+
+        _sequenceCoroutine = StartCoroutine(SequenceRoutine());
+    }
+
+    void OnDestroy()
+    {
+        // Desuscribirse siempre para evitar leaks / callbacks sobre objetos muertos
+        if (_subscribedToBossDie && BossFightManager.Instance != null)
+            BossFightManager.Instance.Die -= OnBossDied;
+
+        // Por si quedaron enemigos suscriptos por error
+        UnsubscribeAllEnemies();
+    }
+
+    private IEnumerator WaitAndSubscribeBossDie()
+    {
+        while (BossFightManager.Instance == null)
+            yield return null;
+
+        BossFightManager.Instance.Die += OnBossDied;
+        _subscribedToBossDie = true;
     }
 
     void LateUpdate()
@@ -76,36 +101,22 @@ public class Tornado : MonoBehaviour
 
     private IEnumerator SequenceRoutine()
     {
-        // --- 1. FASE DE ANTICIPACIÓN ---
+        _isSequenceRunning = true;
+
+        // --- 1. ANTICIPACIÓN ---
         _isFollowing = true;
-
-        if (anticipationVFX != null)
-        {
-            anticipationVFX.gameObject.SetActive(true);
-        }
-
+        if (anticipationVFX != null) anticipationVFX.gameObject.SetActive(true);
         yield return new WaitForSeconds(anticipationTime);
 
         // --- 2. INICIO DEL ATAQUE ---
         _isFollowing = false;
-
-        if (anticipationVFX != null)
-        {
-            anticipationVFX.gameObject.SetActive(false); // O usar WaitAndDisableVFX si prefieres esperar a las partículas
-        }
+        if (anticipationVFX != null) anticipationVFX.gameObject.SetActive(false);
 
         Debug.Log("Iniciando ataque con Dissolve");
-
-        // Encender el objeto visual del ataque
-        if (attackVisualObject != null)
-        {
-            attackVisualObject.SetActive(true);
-        }
-
-        // Encender los colliders INMEDIATAMENTE
+        if (attackVisualObject != null) attackVisualObject.SetActive(true);
         SetCollidersState(true);
 
-        // --- 3. SUBIR EL DISSOLVE (7 a 60) ---
+        // --- 3. SUBIR DISSOLVE (7 → 60) ---
         _currentDissolve = dissolveStartValue;
         SetDissolveValue(_currentDissolve);
 
@@ -113,26 +124,32 @@ public class Tornado : MonoBehaviour
         {
             _currentDissolve = Mathf.MoveTowards(_currentDissolve, dissolveEndValue, dissolveSpeedIn * Time.deltaTime);
             SetDissolveValue(_currentDissolve);
-            yield return null; // Esperar al siguiente frame
+            yield return null;
         }
 
-        // --- 4. ACTIVAR LOS DOS OBJETOS ---
+        // --- 4. ACTIVAR OBJETOS Y GUARDAR REFERENCIAS ---
         Debug.Log("Dissolve llegó a 60. Activando objetos secundarios.");
         if (objectsToActivateAfterDissolveIn != null)
         {
             foreach (GameObject obj in objectsToActivateAfterDissolveIn)
             {
-                if (obj != null) obj.SetActive(true);
+                if (obj == null) continue;
+
+                obj.SetActive(true);
+
+                // Guardar referencia para poder forzar su muerte si el boss muere
+                var enemyHealth = obj.GetComponent<Enemy_HealthSystem>(); // o Enemy_HealthSystem_Base
+                if (enemyHealth != null)
+                    _activatedEnemies.Add(enemyHealth);
             }
         }
 
-        // --- 5. ESPERAR A QUE LOS OBJETOS SEAN DESTRUIDOS O DESACTIVADOS ---
-        // La corrutina se pausará acá hasta que TODOS los objetos de la lista estén nulos o inactivos.
+        // --- 5. ESPERAR A QUE LOS OBJETOS DESAPAREZCAN ---
+        // (Flujo normal: mueren por daño del jugador u otra fuente)
         yield return new WaitUntil(() => AllObjectsAreGone());
 
-        // --- 6. BAJAR EL DISSOLVE (60 a 7) ---
+        // --- 6. BAJAR DISSOLVE (60 → 7) ---
         Debug.Log("Objetos destruidos. Iniciando Dissolve Out.");
-
         while (_currentDissolve > dissolveStartValue)
         {
             _currentDissolve = Mathf.MoveTowards(_currentDissolve, dissolveStartValue, dissolveSpeedOut * Time.deltaTime);
@@ -140,19 +157,57 @@ public class Tornado : MonoBehaviour
             yield return null;
         }
 
-        // --- 7. LIMPIEZA FINAL ---
-        SetCollidersState(false);
+        // --- 7. LIMPIEZA ---
+        Cleanup();
+    }
 
-        if (attackVisualObject != null)
+    // === NUEVO: Handler del evento Die de BossFightManager ===
+    private void OnBossDied()
+    {
+        if (!_isSequenceRunning) return;
+
+        Debug.Log("[Tornado] BossFightManager.Die disparado. Interrumpiendo secuencia.");
+
+        // 1) Frenar la corrutina de la secuencia (si ya terminó, no pasa nada)
+        if (_sequenceCoroutine != null)
         {
-            attackVisualObject.SetActive(false);
+            StopCoroutine(_sequenceCoroutine);
+            _sequenceCoroutine = null;
         }
+
+        // 2) Matar a todos los enemigos activados que sigan vivos
+        foreach (var enemy in _activatedEnemies)
+        {
+            if (enemy != null && !enemy.IsDead)
+                enemy.ForceDie();
+        }
+
+        // 3) Limpieza total (colliders, visual, VFX, desactivar Tornado)
+        Cleanup();
+    }
+
+    // === NUEVO: Limpieza compartida (flujo normal y forzado) ===
+    private void Cleanup()
+    {
+        _isSequenceRunning = false;
+        _isFollowing = false;
+
+        UnsubscribeAllEnemies();
+
+        SetCollidersState(false);
+        if (attackVisualObject != null) attackVisualObject.SetActive(false);
+        if (anticipationVFX != null) anticipationVFX.gameObject.SetActive(false);
 
         Debug.Log("Ataque terminado. Desactivando Tornado.");
         gameObject.SetActive(false);
     }
 
-    // --- MÉTODOS AUXILIARES ---
+    private void UnsubscribeAllEnemies()
+    {
+        // (Si más adelante decidís suscribirte a OnDeath de cada enemigo,
+        //  hacelo acá simétricamente. Hoy no los suscribimos.)
+        _activatedEnemies.Clear();
+    }
 
     private void SetDissolveValue(float value)
     {
@@ -167,14 +222,10 @@ public class Tornado : MonoBehaviour
     private void SetCollidersState(bool state)
     {
         if (colliders == null) return;
-
         foreach (GameObject col in colliders)
-        {
             if (col != null) col.SetActive(state);
-        }
     }
 
-    // Devuelve true solo si TODOS los objetos están destruidos o desactivados
     private bool AllObjectsAreGone()
     {
         if (objectsToActivateAfterDissolveIn == null || objectsToActivateAfterDissolveIn.Length == 0)
@@ -182,11 +233,8 @@ public class Tornado : MonoBehaviour
 
         foreach (GameObject obj in objectsToActivateAfterDissolveIn)
         {
-            // Si el objeto existe en memoria y está activo, entonces no están todos "gone"
             if (obj != null && obj.activeInHierarchy)
-            {
                 return false;
-            }
         }
         return true;
     }
