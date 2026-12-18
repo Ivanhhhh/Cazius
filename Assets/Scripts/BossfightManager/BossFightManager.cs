@@ -15,6 +15,7 @@ public class BossFightManager : MonoBehaviour
     public float TransitionDuration => _transitionDuration;
 
     private bool _isDead = false;
+    public bool IsDead => _isDead;
 
     private void Awake()
     {
