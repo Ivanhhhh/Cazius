@@ -99,6 +99,8 @@ public class WorldChangeManager : MonoBehaviour
     {
         //Debug.Log("To Eden!");
 
+        GameInputManager.Instance.DisablePlayerMovement();
+
         yield return StartCoroutine(FadeShader(_edenSwapFullscreenShader, "_Intensity", 0f, 1f, _shaderTransitionLength));
 
         IsInEden = true;
@@ -110,12 +112,16 @@ public class WorldChangeManager : MonoBehaviour
         yield return StartCoroutine(FadeShader(_edenSwapFullscreenShader, "_Intensity", 1f, 0f, _shaderTransitionLength));
         _edenSwapFullscreenShader.SetFloat("_Intensity", 0f);
 
+        GameInputManager.Instance.EnablePlayerMovement();
+
         //Debug.Log("End of Load!");
     }
 
     private IEnumerator SwapToPurgatoryCoroutine(SceneField[] scenesToLoad)
     {
         //Debug.Log("To Purgatory!");
+
+        GameInputManager.Instance.DisablePlayerMovement();
 
         yield return StartCoroutine(FadeShader(_purgatorySwapFullscreenShader, "_Intensity", 0f, 1f, _shaderTransitionLength));
 
@@ -127,6 +133,8 @@ public class WorldChangeManager : MonoBehaviour
 
         yield return StartCoroutine(FadeShader(_purgatorySwapFullscreenShader, "_Intensity", 1f, 0f, _shaderTransitionLength));
         _purgatorySwapFullscreenShader.SetFloat("_Intensity", 0f);
+
+        GameInputManager.Instance.EnablePlayerMovement();
         //Debug.Log("End of load!");
     }
 

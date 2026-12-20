@@ -2500,6 +2500,7 @@ GameObject:
   - component: {fileID: 1196590445584518208}
   - component: {fileID: 3414946943931454361}
   - component: {fileID: 5656451247349319161}
+  - component: {fileID: 3246089392090297822}
   m_Layer: 0
   m_Name: NPC Male bald Running
   m_TagString: Untagged
@@ -2572,6 +2573,22 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0.98, z: 0}
+--- !u!114 &3246089392090297822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4970060995518574962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 683b081d85310d94fa308db002f45384, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NPCGroundSnapper
+  _raycastHeight: 2
+  _raycastDistance: 10
+  _groundOffset: -0.032
+  _maxDelayFrames: 10
 --- !u!1 &4993196716208237856
 GameObject:
   m_ObjectHideFlags: 0

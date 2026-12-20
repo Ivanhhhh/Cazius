@@ -45,6 +45,12 @@ public class SFXManager : MonoBehaviour
         CasterAttack,
         DamageVoiceSFX,
         NoDamageEye,
+        NpcStep,
+        RunningSteps,
+        ConvenienceStore,
+        PharmacyAmbience,
+        CoffeShopAmbience,
+        BurguerShopAmbience
         // Add Categories here
     }
 
