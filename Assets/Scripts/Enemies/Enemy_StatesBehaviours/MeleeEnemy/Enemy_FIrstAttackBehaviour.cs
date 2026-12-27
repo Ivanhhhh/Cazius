@@ -25,16 +25,13 @@ public class Enemy_FirstAttackBehaviour
 
 
     // Actualizamos el constructor. Quitamos speed y playerTransform, y añadimos attackDuration
-    public Enemy_FirstAttackBehaviour(float preparationTime, float attackDuration, float stunDuration, NavMeshAgent agent, Collider attackCollider,Enemy_MeleeEnemy_Data data)
+    public Enemy_FirstAttackBehaviour(float preparationTime, float attackDuration, NavMeshAgent agent, Collider attackCollider,Enemy_MeleeEnemy_Data data)
     {
         _preparationTime = preparationTime;
         _currentPreparationTime = preparationTime;
         
         _attackDuration = attackDuration;
         _currentAttackTime = attackDuration;
-
-        _stunDuration = stunDuration;
-        _currentStunTime = stunDuration;
         
         _agent = agent;
         _attackCollider = attackCollider;
@@ -44,18 +41,10 @@ public class Enemy_FirstAttackBehaviour
 
     public void Tick()
     {
-        if (_data._isStunned && _currentPhase != AttackPhase.Stunned && _currentPhase != AttackPhase.Done)
-        {
-            Debug.Log("Enemy Stunned");
-            _currentStunTime = _stunDuration;
-            _attackCollider.enabled = false;
-            _currentPhase = AttackPhase.Stunned;
-        }
         switch (_currentPhase)
         {
             case AttackPhase.Preparing: UpdatePreparing(); break;
             case AttackPhase.Attacking: UpdateAttacking(); break;
-            case AttackPhase.Stunned: updateStunned(); break;
         }
     }
 
@@ -93,24 +82,6 @@ public class Enemy_FirstAttackBehaviour
         }
     }
 
-    void updateStunned()
-    {
-        _currentStunTime -= Time.deltaTime;
-        _attackCollider.enabled = false;
-
-        if (_agent.isOnNavMesh)
-        {
-            _agent.isStopped = true;
-            _agent.velocity = Vector3.zero; // Frenado inmediato
-        }
-
-        if(_currentStunTime <= 0)
-        {
-            _attackCollider.enabled = false;
-            _currentPhase = AttackPhase.Done;
-            _data._isStunned = false;
-        }
-    }
     public void Reset() 
     {
         _currentPreparationTime = _preparationTime;

@@ -113,25 +113,32 @@ public class Player_HealthSystem : MonoBehaviour, IPlayerHitable
     // Sobrecarga por compatibilidad: si algo llama Hit(int) sin atacante, redirige.
     public void Hit(int amount) => Hit(amount, null);
 
-    public void Hit(int amount, GameObject attacker)
+public void Hit(int amount, GameObject attacker)
     {
-        // 1) Si el parry está activo, ejecutar parry y NO recibir daño.
-        if (_parryScript != null && _parryScript.IsParrying)
-        {
-            _parryScript.TryExecuteParry(attacker);
-            return;
-        }
-
-        // 2) Pausa global de gameplay al recibir golpe (tu comportamiento original)
+        // 1) Pausa global de gameplay al recibir golpe (tu comportamiento original)
         EventManager.TriggerEvent(EventsType.Event_PausePlayer);
 
-        // 3) i-frames
+        // 2) i-frames
         if (Time.time < _lastHitTime + _invincibilityDuration)
             return;
 
         _lastHitTime = Time.time;
 
-        _currentHealth -= amount;
+        // 3) Calcular daño final aplicando la reducción si está bloqueando
+        float finalDamage = amount;
+
+        if (_parryScript != null && _parryScript.IsBlocking)
+        {
+            float reductionFactor = _parryScript.DamageReductionPercent / 100f;
+            finalDamage = amount * (1f - reductionFactor);
+
+            // Redondear para evitar decimales raros en el texto de UI (ej. 87.5)
+            finalDamage = Mathf.Round(finalDamage);
+
+            _parryScript.PlayBlockFeedback();
+        }
+
+        _currentHealth -= finalDamage;
         _currentHealth = Mathf.Clamp(_currentHealth, 0, _maxHealth);
 
         _cameraShakeScript.DamageShake();

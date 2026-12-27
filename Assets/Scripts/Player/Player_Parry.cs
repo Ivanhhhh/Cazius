@@ -1,78 +1,73 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-
 public class Player_Parry : MonoBehaviour
 {
-    [Header("Timing")]
-    [SerializeField] float _timeToParrying;
-    [SerializeField] bool _isParrying;
+    [Header("Damage Reduction")]
+    [Range(0f, 100f)]
+    [SerializeField] private float _damageReductionPercent = 50f;
+    [SerializeField] private bool _isBlocking;
 
     [Header("Animation")]
     [SerializeField] private Animator _animator;
     private static readonly int ParryTrigger = Animator.StringToHash("IsBlocking");
     [SerializeField] private ParryCounterVisuals _combatVisuals;
 
+    // Se mantienen los nombres de los eventos para no romper otros scripts
     public event Action _onParryActivated;
     public event Action _onParryEnded;
 
-    // Propiedad pública para que Player_HealthSystem consulte el estado
-    public bool IsParrying => _isParrying;
+    // Propiedades públicas para que Player_HealthSystem las consulte
+    public bool IsBlocking => _isBlocking;
+    public float DamageReductionPercent => _damageReductionPercent;
 
     void OnEnable()
     {
-        GameInputManager.Instance.Controls.Player.Parry.started += MakeParry;
+        GameInputManager.Instance.Controls.Player.Parry.started += StartBlocking;
+        GameInputManager.Instance.Controls.Player.Parry.canceled += StopBlocking;
     }
 
     void OnDisable()
     {
-        GameInputManager.Instance.Controls.Player.Parry.started -= MakeParry;
+        GameInputManager.Instance.Controls.Player.Parry.started -= StartBlocking;
+        GameInputManager.Instance.Controls.Player.Parry.canceled -= StopBlocking;
+
+        // Evita que la animación o el estado queden trabados si el jugador muere bloqueando
+        if (_isBlocking)
+            SetBlockingState(false);
     }
 
-    void MakeParry(InputAction.CallbackContext context)
+    private void StartBlocking(InputAction.CallbackContext context)
     {
         if (_animator.GetBool("IsAiming")) return;
 
-        if (!_isParrying)
-            StartCoroutine(ParryWindow());
+        if (!_isBlocking)
+            SetBlockingState(true);
     }
 
-    private IEnumerator ParryWindow()
+    private void StopBlocking(InputAction.CallbackContext context)
     {
-        _isParrying = true;
-        _onParryActivated?.Invoke();
-        _animator.SetBool(ParryTrigger, true);
+        if (_isBlocking)
+            SetBlockingState(false);
+    }
 
-        yield return new WaitForSeconds(_timeToParrying);
+    private void SetBlockingState(bool active)
+    {
+        _isBlocking = active;
+        _animator.SetBool(ParryTrigger, active);
 
-        _isParrying = false;
-        _animator.SetBool(ParryTrigger, false);
-        _onParryEnded?.Invoke();
+        if (active) _onParryActivated?.Invoke();
+        else _onParryEnded?.Invoke();
     }
 
     /// <summary>
-    /// Se llama desde Player_HealthSystem.Hit() cuando llega un golpe
-    /// mientras el parry está activo. Devuelve true si se paró.
+    /// Se llama desde Player_HealthSystem.Hit() para reproducir el feedback visual al bloquear un golpe.
     /// </summary>
-    public bool TryExecuteParry(GameObject attacker)
+    public void PlayBlockFeedback()
     {
-        if (!_isParrying) return false;
-
         _animator.SetTrigger("TakeDamage");
-        _combatVisuals.PlayParryVisuals();
-
-        if (attacker != null)
-        {
-            Enemy_Parry enemyParry = attacker.GetComponent<Enemy_Parry>();
-            if (enemyParry != null)
-            {
-                enemyParry.Execute();
-                _combatVisuals.PlayCounterattackVisuals(); // opcional
-            }
-        }
-
-        return true;
+        if (_combatVisuals != null)
+            _combatVisuals.PlayParryVisuals();
     }
 }
