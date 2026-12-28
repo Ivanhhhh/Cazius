@@ -1,71 +1,129 @@
-using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 public class TextSizeManagerUI : MonoBehaviour
 {
-    [SerializeField] private TMP_Dropdown _sizeDropdown;
+    [Header("References")]
+    [SerializeField] private OptionSelectorUI _sizeSelector;
 
     [Header("Localization IDs")]
     [SerializeField] private string _largeLabelID = "text_size_large";
     [SerializeField] private string _mediumLabelID = "text_size_medium";
     [SerializeField] private string _smallLabelID = "text_size_small";
 
+    private LocalizationManager _localizationManager;
+    private bool _initialized;
+
     private void Start()
     {
-        if (_sizeDropdown == null)
+        if (_sizeSelector == null)
         {
-            Debug.LogError("TextSizeManagerUI: assign _sizeDropdown in the Inspector.", this);
+            Debug.LogError(
+                "TextSizeManagerUI: Missing selector reference.", this);
             return;
         }
+
         if (TextSizeManager.Instance == null)
         {
-            Debug.LogError("TextSizeManagerUI: no TextSizeManager in scene.", this);
+            Debug.LogError(
+                "TextSizeManagerUI: Missing TextSizeManager.", this);
             return;
         }
 
-        RefreshSizeDropdown();
+        _initialized = true;
 
-        if (LocalizationManager.Instance != null)
-            LocalizationManager.Instance.OnLanguageChanged += RefreshSizeDropdown;
+        Subscribe();
+        RefreshSizeOptions();
     }
 
-    private void OnDestroy()
+    private void OnEnable()
     {
-        if (LocalizationManager.Instance != null)
-            LocalizationManager.Instance.OnLanguageChanged -= RefreshSizeDropdown;
+        if (!_initialized) return;
 
-        if (_sizeDropdown != null)
-            _sizeDropdown.onValueChanged.RemoveListener(OnSizeChanged);
+        Subscribe();
+        RefreshSizeOptions();
     }
 
-    private void RefreshSizeDropdown()
+    private void OnDisable()
     {
-        int preset = TextSizeManager.Instance.CurrentPreset;
-        string[] labels = GetDropdownLabels();
-
-        _sizeDropdown.ClearOptions();
-        _sizeDropdown.AddOptions(new List<string>(labels));
-        _sizeDropdown.SetValueWithoutNotify(preset);
-        _sizeDropdown.RefreshShownValue();
-
-        _sizeDropdown.onValueChanged.RemoveListener(OnSizeChanged);
-        _sizeDropdown.onValueChanged.AddListener(OnSizeChanged);
+        Unsubscribe();
     }
 
-    private string[] GetDropdownLabels()
+    private void Subscribe()
     {
-        if (LocalizationManager.Instance != null)
+        _sizeSelector.OnValueChanged.AddListener(OnSizeChanged);
+
+        _localizationManager = LocalizationManager.Instance;
+
+        if (_localizationManager != null)
         {
-            return new[]
-            {
-                LocalizationManager.Instance.GetTranslate(_largeLabelID),
-                LocalizationManager.Instance.GetTranslate(_mediumLabelID),
-                LocalizationManager.Instance.GetTranslate(_smallLabelID)
-            };
+            _localizationManager.OnLanguageChanged +=
+                RefreshSizeOptions;
         }
-        return new[] { "Large", "Medium", "Small" };
     }
 
-    private void OnSizeChanged(int index) => TextSizeManager.Instance.SetPreset(index);
+    private void Unsubscribe()
+    {
+        if (_sizeSelector != null)
+        {
+            _sizeSelector.OnValueChanged.RemoveListener(OnSizeChanged);
+        }
+
+        if (_localizationManager != null)
+        {
+            _localizationManager.OnLanguageChanged -=
+                RefreshSizeOptions;
+        }
+
+        _localizationManager = null;
+    }
+
+    private void RefreshSizeOptions()
+    {
+        if (TextSizeManager.Instance == null) return;
+
+        string[] options =
+        {
+        GetLocalizedText(_smallLabelID, "Small"),
+        GetLocalizedText(_mediumLabelID, "Medium"),
+        GetLocalizedText(_largeLabelID, "Large")
+    };
+
+        int selectorIndex = 2 - TextSizeManager.Instance.CurrentPreset;
+
+        _sizeSelector.SetOptions(options, selectorIndex);
+    }
+
+    private void OnSizeChanged(int index)
+    {
+        if (TextSizeManager.Instance == null) return;
+        if (index < 0 || index > 2) return;
+
+        int preset = 2 - index;
+
+        TextSizeManager.Instance.SetPreset(preset);
+
+        Debug.Log(
+            $"Text Size | Selector: {index} | " +
+            $"Preset: {TextSizeManager.Instance.CurrentPreset} | " +
+            $"Scale: {TextSizeManager.Instance.CurrentScale}"
+        );
+    }
+
+    private string GetLocalizedText(string id, string fallback)
+    {
+        if (LocalizationManager.Instance == null)
+            return fallback;
+
+        string translated =
+            LocalizationManager.Instance.GetTranslate(id);
+
+        if (string.IsNullOrEmpty(translated) ||
+            translated.StartsWith("[Missing ID") ||
+            translated.StartsWith("[No Lang"))
+        {
+            return fallback;
+        }
+
+        return translated;
+    }
 }

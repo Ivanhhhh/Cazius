@@ -1,127 +1,122 @@
-using TMPro;
 using UnityEngine;
-using System.Collections.Generic;
+
 public class UIManager : MonoBehaviour
-/*{
-     [SerializeField] private TMP_Dropdown _qualityDropdown;
-
-    public IQualitySetter _Quality;
-    public ISave _SaveConfig;
-
-    public ILoad _LoadConfig;
-
-    void Awake()
-    {
-            //interfaces
-      _LoadConfig = GetComponent<ILoad>();
-      _SaveConfig = GetComponent<ISave>();
-      _Quality = GetComponent<IQualitySetter>();
-          /////
-    }
-
-    void Start()
-    {
-        _LoadConfig.Load();
-         if (!_qualityDropdown)
-        {
-             Debug.LogError("GraphicsQualitySettings: asigná un TMP_Dropdown en el Inspector.", this);
-             return;
-        }
-
-          var ListOfQualitys = new List<string>(QualitySettings.names);
-
-         _qualityDropdown.ClearOptions();
-         _qualityDropdown.AddOptions(ListOfQualitys);
-         _qualityDropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
-         _qualityDropdown.RefreshShownValue();
-         _qualityDropdown.onValueChanged.AddListener(_Quality.QualitySetter);
-         _qualityDropdown.onValueChanged.AddListener(_SaveConfig.Save);
-
-    }
-
-    private void OnDestroy()
-     {
-       if (_qualityDropdown != null) 
-       {
-         _qualityDropdown.onValueChanged.RemoveListener(_Quality.QualitySetter);
-         _qualityDropdown.onValueChanged.RemoveListener(_SaveConfig.Save); 
-       }     
-     }
-}*/
 {
-    [SerializeField] private TMP_Dropdown _qualityDropdown;
+    [Header("References")]
+    [SerializeField] private OptionSelectorUI _qualitySelector;
+    [SerializeField] private SetQuality _qualitySetter;
 
     [Header("Localization")]
-    [Tooltip("Prefijo de las claves: quality_level_0, quality_level_1...")]
     [SerializeField] private string _qualityKeyPrefix = "quality_level_";
 
     private IQualitySetter _quality;
+    private LocalizationManager _localizationManager;
+
+    private bool _initialized;
 
     private void Awake()
     {
-        _quality = GetComponent<IQualitySetter>();
+        _quality = _qualitySetter != null
+            ? _qualitySetter
+            : GetComponent<IQualitySetter>();
     }
 
     private void Start()
     {
-        if (_qualityDropdown == null)
+        if (_qualitySelector == null || _quality == null)
         {
-            Debug.LogError("UIManager: Assign a quality dropdown in the Inspector.", this);
-            return;
-        }
-        if (_quality == null)
-        {
-            Debug.LogError("UIManager: SetQuality must be on the same GameObject.", this);
+            Debug.LogError(
+                "UIManager: Missing quality references.", this);
             return;
         }
 
+        _initialized = true;
+
+        Subscribe();
         RefreshQualityOptions();
-
-        _qualityDropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
-        _qualityDropdown.RefreshShownValue();
-
-        _qualityDropdown.onValueChanged.RemoveListener(_quality.QualitySetter);
-        _qualityDropdown.onValueChanged.AddListener(_quality.QualitySetter);
-
-        if (LocalizationManager.Instance != null)
-            LocalizationManager.Instance.OnLanguageChanged += RefreshQualityOptions;
     }
 
-    private void OnDestroy()
+    private void OnEnable()
     {
-        if (_qualityDropdown != null && _quality != null)
-            _qualityDropdown.onValueChanged.RemoveListener(_quality.QualitySetter);
+        if (!_initialized) return;
 
-        if (LocalizationManager.Instance != null)
-            LocalizationManager.Instance.OnLanguageChanged -= RefreshQualityOptions;
+        Subscribe();
+        RefreshQualityOptions();
     }
 
-    /// <summary>
-    /// Reconstruye las opciones del dropdown con los nombres traducidos.
-    /// Se llama en Start y cada vez que cambia el idioma.
-    /// </summary>
+    private void OnDisable()
+    {
+        Unsubscribe();
+    }
+
+    private void Subscribe()
+    {
+        _qualitySelector.OnValueChanged.RemoveListener(
+            _quality.QualitySetter);
+
+        _qualitySelector.OnValueChanged.AddListener(
+            _quality.QualitySetter);
+
+        _localizationManager = LocalizationManager.Instance;
+
+        if (_localizationManager != null)
+        {
+            _localizationManager.OnLanguageChanged -=
+                RefreshQualityOptions;
+
+            _localizationManager.OnLanguageChanged +=
+                RefreshQualityOptions;
+        }
+    }
+
+    private void Unsubscribe()
+    {
+        if (_qualitySelector != null && _quality != null)
+        {
+            _qualitySelector.OnValueChanged.RemoveListener(
+                _quality.QualitySetter);
+        }
+
+        if (_localizationManager != null)
+        {
+            _localizationManager.OnLanguageChanged -=
+                RefreshQualityOptions;
+        }
+
+        _localizationManager = null;
+    }
+
     public void RefreshQualityOptions()
     {
-        int currentIndex = _qualityDropdown.value;   // guardar selección antes de ClearOptions
+        if (_qualitySelector == null) return;
 
         string[] nativeNames = QualitySettings.names;
-        List<string> options = new List<string>(nativeNames.Length);
+        string[] options = new string[nativeNames.Length];
+
+        LocalizationManager localization =
+            LocalizationManager.Instance;
 
         for (int i = 0; i < nativeNames.Length; i++)
         {
             string key = _qualityKeyPrefix + i;
-            string translated = LocalizationManager.Instance.GetTranslate(key);
 
-            // Si la key no existe, GetTranslate devuelve "[Missing ID: quality_level_X]".
-            // En ese caso usamos el nombre nativo de Unity como fallback.
-            bool missing = translated.StartsWith("[Missing ID") || translated.StartsWith("[No Lang");
-            options.Add(missing ? nativeNames[i] : translated);
+            string translated = localization != null
+                ? localization.GetTranslate(key)
+                : null;
+
+            bool missing =
+                string.IsNullOrEmpty(translated) ||
+                translated.StartsWith("[Missing ID") ||
+                translated.StartsWith("[No Lang");
+
+            options[i] = missing
+                ? nativeNames[i]
+                : translated;
         }
 
-        _qualityDropdown.ClearOptions();
-        _qualityDropdown.AddOptions(options);
-        _qualityDropdown.SetValueWithoutNotify(Mathf.Clamp(currentIndex, 0, nativeNames.Length - 1));
-        _qualityDropdown.RefreshShownValue();
+        _qualitySelector.SetOptions(
+            options,
+            QualitySettings.GetQualityLevel()
+        );
     }
 }
-

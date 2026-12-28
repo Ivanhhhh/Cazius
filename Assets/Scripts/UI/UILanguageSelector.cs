@@ -1,43 +1,137 @@
-using TMPro;
 using UnityEngine;
 
 public class UILanguageSelector : MonoBehaviour
 {
-    [Header("Language Dropdown")]
-    [SerializeField] private TMP_Dropdown _languageDropdown;
+    [Header("References")]
+    [SerializeField] private OptionSelectorUI _languageSelector;
+
+    [Header("Localization IDs")]
+    [SerializeField] private string _englishLabelID = "English BTN";
+    [SerializeField] private string _spanishLabelID = "Spanish BTN";
+
+    private LocalizationManager _localizationManager;
+    private bool _initialized;
+
+    private readonly SystemLanguage[] _languages =
+    {
+        SystemLanguage.English,
+        SystemLanguage.Spanish
+    };
 
     private void Start()
     {
-        if (_languageDropdown != null)
-            _languageDropdown.onValueChanged.AddListener(OnLanguageChanged);
+        if (_languageSelector == null)
+        {
+            Debug.LogError(
+                "UILanguageSelector: Missing selector reference.",
+                this
+            );
+            return;
+        }
+
+        _initialized = true;
+
+        Subscribe();
+        RefreshLanguageOptions();
     }
 
-    private void OnDestroy()
+    private void OnEnable()
     {
-        if (_languageDropdown != null)
-            _languageDropdown.onValueChanged.RemoveListener(OnLanguageChanged);
+        if (!_initialized) return;
+
+        Subscribe();
+        RefreshLanguageOptions();
+    }
+
+    private void OnDisable()
+    {
+        Unsubscribe();
+    }
+
+    private void Subscribe()
+    {
+        _languageSelector.OnValueChanged.AddListener(
+            OnLanguageChanged);
+
+        _localizationManager = LocalizationManager.Instance;
+
+        if (_localizationManager != null)
+        {
+            _localizationManager.OnLanguageChanged +=
+                RefreshLanguageOptions;
+        }
+    }
+
+    private void Unsubscribe()
+    {
+        if (_languageSelector != null)
+        {
+            _languageSelector.OnValueChanged.RemoveListener(
+                OnLanguageChanged);
+        }
+
+        if (_localizationManager != null)
+        {
+            _localizationManager.OnLanguageChanged -=
+                RefreshLanguageOptions;
+        }
+
+        _localizationManager = null;
+    }
+
+    private void RefreshLanguageOptions()
+    {
+        string[] options =
+        {
+            GetLocalizedText(_englishLabelID, "English"),
+            GetLocalizedText(_spanishLabelID, "Spanish")
+        };
+
+        int currentIndex = 0;
+
+        if (LocalizationManager.Instance != null)
+        {
+            currentIndex = System.Array.IndexOf(
+                _languages,
+                LocalizationManager.Instance.CurrentLanguage
+            );
+        }
+
+        _languageSelector.SetOptions(
+            options,
+            Mathf.Max(0, currentIndex)
+        );
     }
 
     private void OnLanguageChanged(int index)
     {
-        switch (index)
-        {
-            case 0:
-                SetLanguage(SystemLanguage.English);
-                break;
+        if (index < 0 || index >= _languages.Length)
+            return;
 
-            case 1:
-                SetLanguage(SystemLanguage.Spanish);
-                break;
-        }
+        if (LocalizationManager.Instance == null)
+            return;
+
+        LocalizationManager.Instance.ChangeLanguage(
+            _languages[index]);
+
+        Debug.Log($"Language switched to: {_languages[index]}");
     }
 
-    private void SetLanguage(SystemLanguage language)
+    private string GetLocalizedText(string id, string fallback)
     {
-        if (LocalizationManager.Instance != null)
+        if (LocalizationManager.Instance == null)
+            return fallback;
+
+        string translated =
+            LocalizationManager.Instance.GetTranslate(id);
+
+        if (string.IsNullOrEmpty(translated) ||
+            translated.StartsWith("[Missing ID") ||
+            translated.StartsWith("[No Lang"))
         {
-            LocalizationManager.Instance.ChangeLanguage(language);
-            Debug.Log($"Language switched to: {language}");
+            return fallback;
         }
+
+        return translated;
     }
 }
