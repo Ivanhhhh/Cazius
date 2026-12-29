@@ -36,7 +36,7 @@ public class Player_HealthSystem : MonoBehaviour, IPlayerHitable
     [SerializeField] private float _delayBeforeLoad = 2000.0f;
 
     [Header("Parry Integration")]
-    [SerializeField] private Player_Parry _parryScript;
+    [SerializeField] private Player_Block _parryScript;
 
     private Coroutine _hideUICoroutine;
     [SerializeField] private CameraShake _cameraShakeScript;
@@ -58,7 +58,7 @@ public class Player_HealthSystem : MonoBehaviour, IPlayerHitable
     {
         InventoryInputHandler.OnInventoryToggled += HandleInventoryState;
 
-        if (_parryScript == null) _parryScript = GetComponent<Player_Parry>();
+        if (_parryScript == null) _parryScript = GetComponent<Player_Block>();
     }
 
     private void OnDisable()

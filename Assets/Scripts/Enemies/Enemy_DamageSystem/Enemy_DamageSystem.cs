@@ -13,31 +13,34 @@ public class Enemy_DamageSystem : MonoBehaviour
     [Tooltip("Si está activado, este objeto se destruirá (o devolverá al pool) tras chocar con un objetivo válido.")]
     [SerializeField] private bool _destroyOnImpact = false;
 
+    [Header("Debug")]
+    [SerializeField] private bool _showDebugLogs = false;
+
     private void OnTriggerEnter(Collider other)
     {
         // 1. ¿Se dispara el trigger con algo?
-        Debug.Log($"TRIGGER DETECTADO con: {other.gameObject.name}");
+        Log($"TRIGGER DETECTADO con: {other.gameObject.name}");
 
         // 2. ¿Las capas coinciden?
         if (((1 << other.gameObject.layer) & targetLayer) != 0)
         {
-            Debug.Log($"La capa SÍ coincide. Aplicando daño...");
+            Log("La capa SÍ coincide. Aplicando daño...");
 
             if (other.gameObject.TryGetComponent(out IPlayerHitable hitable))
             {
                 hitable.Hit(_damageAmount, gameObject);
-                Debug.Log("Daño aplicado con éxito");
+                Log("Daño aplicado con éxito");
             }
 
             if (_destroyOnImpact)
             {
-                Debug.Log("Intentando destruir o devolver al pool...");
+                Log("Intentando destruir o devolver al pool...");
                 ReturnOrDestroy();
             }
         }
         else
         {
-            Debug.LogWarning($"Fallo de capa. La capa del objeto es {LayerMask.LayerToName(other.gameObject.layer)} pero buscas {LayerMask.LayerToName(LayerMask.NameToLayer("TuLayerObjetivo"))}");
+            LogWarning($"Fallo de capa. La capa del objeto es {LayerMask.LayerToName(other.gameObject.layer)} pero buscas {LayerMask.LayerToName(LayerMask.NameToLayer("TuLayerObjetivo"))}");
         }
     }
 
@@ -53,13 +56,22 @@ public class Enemy_DamageSystem : MonoBehaviour
         if (TryGetComponent(out IPoolable poolable))
         {
             ObjectFactory.Instance.Return(poolable);
-            Debug.Log("Destroyed2");
-
+            Log("Destroyed2");
         }
         else
         {
             Destroy(gameObject);
-            Debug.Log("Destroyed");
+            Log("Destroyed");
         }
+    }
+
+    private void Log(string message)
+    {
+        if (_showDebugLogs) Debug.Log(message, this);
+    }
+
+    private void LogWarning(string message)
+    {
+        if (_showDebugLogs) Debug.LogWarning(message, this);
     }
 }

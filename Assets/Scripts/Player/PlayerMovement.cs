@@ -12,6 +12,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] public float _moveSpeed = 10f;
     [SerializeField] private float _groundingForce = 20f;
     [SerializeField] private float _groundCheckDistance = 0.1f;
+    public float MoveSpeed => _moveSpeed;
+    private float _speedMultiplier = 1f;
 
     [Header("Camera Input")]
     [SerializeField] private float _mouseSensitivityY = 0.115f;
@@ -130,13 +132,21 @@ public class PlayerMovement : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
     }
-
+    private void OnEnable()
+    {
+        _sensMult = UISensitivityManager.GetSensitivityMult();
+        UISensitivityManager.OnSensitivityChanged += UpdateSensMult;
+        Player_Block.OnSpeedMultiplierChanged += UpdateSpeedMultiplier;
+        
+    }
     private void OnDisable()
     {
         // Liberar la petición de visibilidad para no dejar la UI colgada
         if (_ammoUI != null)
             _ammoUI.RequestHide(this);
         UISensitivityManager.OnSensitivityChanged -= UpdateSensMult;
+        Player_Block.OnSpeedMultiplierChanged -= UpdateSpeedMultiplier;
+        _speedMultiplier = 1f;
     }
 
     private void Update()
@@ -158,12 +168,7 @@ public class PlayerMovement : MonoBehaviour
         HandleVisualAimRotation();
     }
 
-    private void OnEnable()
-    {
-        _sensMult = UISensitivityManager.GetSensitivityMult();
 
-        UISensitivityManager.OnSensitivityChanged += UpdateSensMult;
-    }
     private void UpdateSensMult(float mult)
     {
         _sensMult = mult;
@@ -191,8 +196,7 @@ public class PlayerMovement : MonoBehaviour
 
     void HandleMovement()
     {
-        float actualSpeed = _isAiming ? _aimSpeed : _moveSpeed;
-
+        float actualSpeed = (_isAiming ? _aimSpeed : _moveSpeed) * _speedMultiplier;
         Vector3 camForward = _cameraTransform.forward;
         Vector3 camRight = _cameraTransform.right;
 
@@ -442,6 +446,8 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-
-
+    private void UpdateSpeedMultiplier(float mult)
+    {
+        _speedMultiplier = Mathf.Clamp01(mult);
+    }
 }

@@ -43,7 +43,6 @@ public class Enemy_FlyingPatrollingBehaviour
 
     public void EnterPatrol()
     {
-        Debug.Log("[COMPORTAMIENTO: Patrullar] Iniciando patrullaje aéreo sin gravedad.");
         _rb.useGravity = false;
         PickNewTarget();
         _healthSystem.OnDamaged += HandleDamageReceived; 
@@ -72,14 +71,12 @@ public class Enemy_FlyingPatrollingBehaviour
 
         if (Vector3.Distance(_transform.position, _currentTarget) < _waypointTolerance)
         {
-            Debug.Log($"[COMPORTAMIENTO: Patrullar] Nodo alcanzado exitosamente en {_currentTarget}.");
             PickNewTarget();
         }
     }
 
     public void ExitPatrol()
     {
-        Debug.Log("[COMPORTAMIENTO: Patrullar] Finalizando patrullaje. Frenando al enemigo.");
         _rb.linearVelocity = Vector3.zero;
     }
 
@@ -87,7 +84,6 @@ public class Enemy_FlyingPatrollingBehaviour
     {
         if (_flightZone == null) 
         {
-            Debug.LogError("[COMPORTAMIENTO: Patrullar] ERROR: No hay FlightZone asignada.");
             return;
         }
 
@@ -97,6 +93,5 @@ public class Enemy_FlyingPatrollingBehaviour
         float randomZ = Random.Range(bounds.min.z, bounds.max.z);
 
         _currentTarget = new Vector3(randomX, randomY, randomZ);
-        Debug.Log($"[COMPORTAMIENTO: Patrullar] Generando nuevo nodo aleatorio -> {_currentTarget}");
     }
 }
