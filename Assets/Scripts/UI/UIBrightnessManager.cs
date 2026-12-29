@@ -1,12 +1,16 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 public class UIBrightnessManager : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Slider _brightnessSlider;
+    [SerializeField] private SegmentedSelectorUI _brightnessSelector;
+
+    [Header("Brightness Settings")]
+    [SerializeField] private float _minBrightness = -0.5f;
+    [SerializeField] private float _maxBrightness = 0.5f;
 
     private const string BrightnessPrefKey = "BrightnessOffset";
+    private const float DefaultBrightness = 0f;
 
     private static readonly int BrightnessID =
         Shader.PropertyToID("_BrightnessOffset");
@@ -14,24 +18,46 @@ public class UIBrightnessManager : MonoBehaviour
     private void Awake()
     {
         float brightness = PlayerPrefs.GetFloat(
-            BrightnessPrefKey, 0f);
+            BrightnessPrefKey, DefaultBrightness);
+
+        brightness = Mathf.Clamp(
+            brightness, _minBrightness, _maxBrightness);
 
         ApplyBrightness(brightness);
+    }
 
-        if (_brightnessSlider != null)
+    private void OnEnable()
+    {
+        if (_brightnessSelector == null) return;
+
+        _brightnessSelector.SetRange(
+            _minBrightness,
+            _maxBrightness,
+            GetBrightness()
+        );
+
+        _brightnessSelector.OnValueChanged.AddListener(
+            SetBrightness);
+    }
+
+    private void OnDisable()
+    {
+        if (_brightnessSelector != null)
         {
-            _brightnessSlider.SetValueWithoutNotify(brightness);
-
-            _brightnessSlider.onValueChanged.AddListener(
+            _brightnessSelector.OnValueChanged.RemoveListener(
                 SetBrightness);
         }
     }
 
     public void SetBrightness(float brightness)
     {
+        brightness = Mathf.Clamp(
+            brightness, _minBrightness, _maxBrightness);
+
         ApplyBrightness(brightness);
 
-        PlayerPrefs.SetFloat(BrightnessPrefKey, brightness);
+        PlayerPrefs.SetFloat(
+            BrightnessPrefKey, brightness);
     }
 
     private void ApplyBrightness(float brightness)
@@ -53,14 +79,5 @@ public class UIBrightnessManager : MonoBehaviour
     private void OnApplicationQuit()
     {
         PlayerPrefs.Save();
-    }
-
-    private void OnDestroy()
-    {
-        if (_brightnessSlider != null)
-        {
-            _brightnessSlider.onValueChanged.RemoveListener(
-                SetBrightness);
-        }
     }
 }
