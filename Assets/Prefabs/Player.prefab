@@ -2805,7 +2805,6 @@ GameObject:
   - component: {fileID: 5220773759243473399}
   - component: {fileID: 1459797701796833764}
   - component: {fileID: 2201994483692894092}
-  - component: {fileID: 7065230446201761485}
   - component: {fileID: 231735413204039970}
   - component: {fileID: 7787867181078962542}
   - component: {fileID: 4971118085089254200}
@@ -2908,38 +2907,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   _cameraTransform: {fileID: 9100852563314280111}
-  _cameraRigTransform: {fileID: 4384918647855311264}
-  _cameraTarget: {fileID: 2204525472310671810}
+  _cameraMovement: {fileID: 0}
   _animator: {fileID: 6574353094920213590}
   playerCamera: {fileID: 0}
   _moveSpeed: 5
   _groundingForce: 15
   _groundCheckDistance: 2
-  _rotationCenterY: 0.6
-  _rotationCenterZ: 0.2
-  _cameraXOffset: 1.33
-  _minCameraY: -0.67
-  _maxCameraY: 0.76
-  _minCameraZ: -1.2
-  _maxCameraZ: -0.83
-  _sphereCollisionRadius: 0.2
-  _cameraCollisionMask:
-    serializedVersion: 2
-    m_Bits: 128
   _mouseSensitivityY: 0.15
   _mouseSensitivityX: 0.15
   _minPitch: -20
   _maxPitch: 20
-  _cameraVerticalTilt: -0.69
   _inventoryPitch: 0
-  _minTargetY: 4.95
-  _maxTargetY: -0.67
-  _xOffsetShiftSpeed: 10
-  _xOffsetReturnSpeed: 5
-  _normalFOV: 60
-  _aimFOV: 47
-  _fovSpeed: 25
-  _recoil: {fileID: 8989134539119359854}
   _targetObject: {fileID: 7899945195060762092}
   _aimCollisionMask:
     serializedVersion: 2
@@ -3152,35 +3130,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1a9464610d0d02c44843fec67b0293a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Parry
-  _timeToParrying: 0.5
-  _isParrying: 0
+  _damageReductionPercent: 50
+  _isBlocking: 0
   _animator: {fileID: 6574353094920213590}
   _combatVisuals: {fileID: 231735413204039970}
---- !u!114 &7065230446201761485
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6030904365159062577}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4ee4bdbf1b09a244d9d31bfc2b532497, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Player_CounterAttack
-  _detectionRadius: 2.14
-  _enemyLayerMask:
-    serializedVersion: 2
-    m_Bits: 4096
-  _detectionOrigin: {fileID: 6189969909263246771}
-  _animator: {fileID: 6574353094920213590}
-  _combatVisuals: {fileID: 231735413204039970}
-  _executionDuration: 0.66
-  _playerRig: {fileID: 5432808516007594086}
-  _velocidadTransicionRig: 10
-  _isExecuting: 0
-  _showDebugLogs: 1
-  _aoeDamageAmount: 20
 --- !u!114 &231735413204039970
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6923,6 +6876,7 @@ MonoBehaviour:
   - {fileID: 345046012065337086}
   - {fileID: 0}
   _setWithGun: 0
+  gunSwapDuration: 0.5
 --- !u!4 &592015394893390683 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8895649082029878627, guid: d0b724c195a0ce644b558f092adc3cda, type: 3}
@@ -7393,7 +7347,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3132319194499212287, guid: 7951a8f7385c1e8498e1506506bd2b62, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0005987205
+      value: -0.000120723395
       objectReference: {fileID: 0}
     - target: {fileID: 3147176165316493351, guid: 7951a8f7385c1e8498e1506506bd2b62, type: 3}
       propertyPath: m_Layer
@@ -7609,7 +7563,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6920110668500615365, guid: 7951a8f7385c1e8498e1506506bd2b62, type: 3}
       propertyPath: m_Size
-      value: 0.99976724
+      value: 0.99999356
       objectReference: {fileID: 0}
     - target: {fileID: 6934563271249733059, guid: 7951a8f7385c1e8498e1506506bd2b62, type: 3}
       propertyPath: m_Layer

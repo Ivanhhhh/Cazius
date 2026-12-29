@@ -30,12 +30,14 @@ public class GameInputManager : MonoBehaviour
 
     public void DisablePlayerMovement()
     {
-        Controls.Player.Disable();
+        Controls.Player.Move.Disable();
+        Controls.Player.Aim.Disable();
     }
 
     public void EnablePlayerMovement()
     {
-        Controls.Player.Enable();
+        Controls.Player.Move.Enable();
+        Controls.Player.Aim.Enable();
     }
 
     public void EnableDialogInput()
