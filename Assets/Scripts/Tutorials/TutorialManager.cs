@@ -6,6 +6,7 @@ public class TutorialManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private TutorialTooltip _tooltip;
+    [SerializeField] private TutorialModal _modal;
 
     [Header("Testing")]
     [SerializeField] private TutorialData[] _testTutorials;
@@ -18,16 +19,21 @@ public class TutorialManager : MonoBehaviour
 
     private bool _isProcessing;
 
+    private readonly HashSet<string> _completedModals = new();
+    private bool _isModalPlaying;
+
     private void OnEnable()
     {
         TutorialEvents.OnTutorialRequested += RequestTutorial;
         TutorialEvents.OnTutorialCompleted += CompleteTutorial;
+        TutorialEvents.OnModalRequested += RequestModal;
     }
 
     private void OnDisable()
     {
         TutorialEvents.OnTutorialRequested -= RequestTutorial;
         TutorialEvents.OnTutorialCompleted -= CompleteTutorial;
+        TutorialEvents.OnModalRequested -= RequestModal;
 
         StopAllCoroutines();
 
@@ -38,6 +44,11 @@ public class TutorialManager : MonoBehaviour
 
         if (_tooltip != null)
             _tooltip.ResetTooltip();
+
+        if (_isModalPlaying && _modal != null)
+            _modal.ResetModal();
+
+        _isModalPlaying = false;
     }
 
     public void RequestTutorial(TutorialData data)
@@ -77,6 +88,28 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    public void RequestModal(TutorialModalData data)
+    {
+        if (data == null || _modal == null)
+            return;
+
+        if (_isModalPlaying || _modal.IsPlaying)
+            return;
+
+        if (string.IsNullOrWhiteSpace(data.tutorialId))
+            return;
+
+        if (!_modal.isActiveAndEnabled || PauseManager.Instance == null)
+            return;
+
+        if (data.showOnce && _completedModals.Contains(data.tutorialId))
+            return;
+
+        _isModalPlaying = true;
+
+        StartCoroutine(PlayModal(data));
+    }
+
     private IEnumerator ProcessQueue()
     {
         while (_tutorialQueue.Count > 0)
@@ -94,6 +127,16 @@ public class TutorialManager : MonoBehaviour
         }
 
         _isProcessing = false;
+    }
+
+    private IEnumerator PlayModal(TutorialModalData data)
+    {
+        yield return _modal.PlayTutorial(data);
+
+        if (data.showOnce)
+            _completedModals.Add(data.tutorialId);
+
+        _isModalPlaying = false;
     }
 
     private void CompleteTutorial(string tutorialId)
