@@ -3,7 +3,8 @@ using UnityEngine;
 
 [CreateAssetMenu(
     fileName = "Tutorial_",
-    menuName = "Tutorials/Tooltip"
+    menuName = "Tutorials/Tooltip",
+    order = 0
 )]
 public class TutorialData : ScriptableObject
 {
