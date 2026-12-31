@@ -43,9 +43,14 @@ public class PlayerCameraMovement : MonoBehaviour
     [SerializeField, Min(0f)] private float _aimRotationSmoothTime = 0.012f;
 
     [Header("Position Smoothing")]
+    [Tooltip("Inercia de la cámara al seguir al jugador (genera el retraso al moverse, girar o frenar). Solo se nota si Max Follow Distance es mayor a 0. Al frenar en seco tras un sprint, compite con el Return Smooth Time del sprint y manda el valor más bajo (más rápido).")]
     [SerializeField, Min(0f)] private float _positionSmoothTime = 0.04f;
+
+    [Tooltip("Inercia de la cámara mientras apuntas. No tiene efecto visual si Max Follow Distance está en 0.")]
     [SerializeField, Min(0f)] private float _aimPositionSmoothTime = 0.015f;
-    [SerializeField, Min(0f)] private float _maxFollowDistance = 0.15f;
+
+    [Tooltip("Límite máximo que la cámara puede rezagarse detrás del jugador. En 0 la cámara va pegada y anula Position Smooth Time. Se actualiza en tiempo real desde eventos como Player_EdenSprint (donde Return Smooth Time lo cierra suavemente a 0 si sigues caminando al soltar el sprint).")]
+    [SerializeField, Min(0f)] private float _maxFollowDistance = 0f;
 
     private Vector3 _smoothedPosition;
     private bool _positionInitialized;

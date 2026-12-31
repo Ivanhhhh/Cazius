@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+
 public class Player_EdenSprint : MonoBehaviour
 {
     [Header("Movement Increase")]
@@ -11,9 +12,16 @@ public class Player_EdenSprint : MonoBehaviour
     [SerializeField] private bool _isSprinting;
 
     [Header("Camera Follow Distance")]
+    [Tooltip("Distancia máxima que la cámara puede quedarse atrás al caminar. En 0, la cámara va pegada al jugador y anula el Position Smooth Time de PlayerCameraMovement.")]
     [SerializeField, Min(0f)] private float _normalFollowDistance = 0f;
+
+    [Tooltip("Límite máximo que la cámara puede rezagarse durante el sprint. No empuja la cámara por sí solo: quien genera el retraso por inercia es Position Smooth Time en PlayerCameraMovement.")]
     [SerializeField, Min(0f)] private float _sprintFollowDistance = 0.45f;
+
+    [Tooltip("Velocidad con la que se abre el límite de distancia al empezar a correr. Suaviza la entrada del margen, no la inercia de la cámara.")]
     [SerializeField, Min(0f)] private float _enterSmoothTime = 0.15f;
+
+    [Tooltip("Velocidad con la que el límite vuelve al valor normal al dejar de correr. Evita que la cámara pegue un tirón seco hacia el jugador al soltar el sprint.")]
     [SerializeField, Min(0f)] private float _returnSmoothTime = 0.3f;
 
     public static event Action<float> OnSpeedMultiplierChanged;
