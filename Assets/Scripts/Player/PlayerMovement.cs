@@ -14,7 +14,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float _groundCheckDistance = 0.1f;
     public float MoveSpeed => _moveSpeed;
     private float _speedMultiplier = 1f;
-
+    private float _sprintSpeedMultiplier = 1f;
     [Header("Camera Input")]
     [SerializeField] private float _mouseSensitivityY = 0.115f;
     [SerializeField] private float _mouseSensitivityX = 0.15f;
@@ -137,6 +137,7 @@ public class PlayerMovement : MonoBehaviour
         _sensMult = UISensitivityManager.GetSensitivityMult();
         UISensitivityManager.OnSensitivityChanged += UpdateSensMult;
         Player_Block.OnSpeedMultiplierChanged += UpdateSpeedMultiplier;
+        Player_EdenSprint.OnSpeedMultiplierChanged += UpdateSprintSpeedMultiplier;
         
     }
     private void OnDisable()
@@ -146,7 +147,9 @@ public class PlayerMovement : MonoBehaviour
             _ammoUI.RequestHide(this);
         UISensitivityManager.OnSensitivityChanged -= UpdateSensMult;
         Player_Block.OnSpeedMultiplierChanged -= UpdateSpeedMultiplier;
+        Player_EdenSprint.OnSpeedMultiplierChanged -= UpdateSprintSpeedMultiplier;
         _speedMultiplier = 1f;
+        _sprintSpeedMultiplier = 1f;
     }
 
     private void Update()
@@ -196,8 +199,7 @@ public class PlayerMovement : MonoBehaviour
 
     void HandleMovement()
     {
-        float actualSpeed = (_isAiming ? _aimSpeed : _moveSpeed) * _speedMultiplier;
-        Vector3 camForward = _cameraTransform.forward;
+        float actualSpeed = (_isAiming ? _aimSpeed : _moveSpeed) * _speedMultiplier * _sprintSpeedMultiplier;        Vector3 camForward = _cameraTransform.forward;
         Vector3 camRight = _cameraTransform.right;
 
         camForward.y = 0f;
@@ -449,5 +451,9 @@ public class PlayerMovement : MonoBehaviour
     private void UpdateSpeedMultiplier(float mult)
     {
         _speedMultiplier = Mathf.Clamp01(mult);
+    }
+    private void UpdateSprintSpeedMultiplier(float mult)
+    {
+        _sprintSpeedMultiplier = Mathf.Max(1f, mult);
     }
 }

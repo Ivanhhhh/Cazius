@@ -49,6 +49,8 @@ public class PlayerCameraMovement : MonoBehaviour
 
     private Vector3 _smoothedPosition;
     private bool _positionInitialized;
+    private bool _isSprinting;
+    private float _currentMaxFollowDistance;
 
     private float _smoothedYaw;
     private float _smoothedPitch;
@@ -59,9 +61,24 @@ public class PlayerCameraMovement : MonoBehaviour
     private float _currentXOffset;
     private float _lastPitchT = 0.5f;
 
+
     private void Awake()
     {
         _currentXOffset = _cameraXOffset;
+    }
+        private void OnEnable()
+    {
+        Player_EdenSprint.OnMaxFollowDistanceChanged += SetMaxFollowDistance;
+    }
+
+    private void OnDisable()
+    {
+        Player_EdenSprint.OnMaxFollowDistanceChanged -= SetMaxFollowDistance;
+    }
+
+    public void SetMaxFollowDistance(float distance)
+    {
+        _maxFollowDistance = Mathf.Max(0f, distance);
     }
 
     private void LateUpdate()
