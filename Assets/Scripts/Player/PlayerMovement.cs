@@ -199,7 +199,8 @@ public class PlayerMovement : MonoBehaviour
 
     void HandleMovement()
     {
-        float actualSpeed = (_isAiming ? _aimSpeed : _moveSpeed) * _speedMultiplier * _sprintSpeedMultiplier;        Vector3 camForward = _cameraTransform.forward;
+        float actualSpeed = (_isAiming ? _aimSpeed : _moveSpeed) * _speedMultiplier * _sprintSpeedMultiplier;        
+        Vector3 camForward = _cameraTransform.forward;
         Vector3 camRight = _cameraTransform.right;
 
         camForward.y = 0f;

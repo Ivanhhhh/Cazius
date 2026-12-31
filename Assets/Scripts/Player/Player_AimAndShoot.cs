@@ -87,6 +87,8 @@ public class Player_AimAndShoot : MonoBehaviour
     public bool _hasBullets => _remainingBullets > 0;
     private bool _rigIsAim = true;
 
+    public event Action OnShoot;
+
 
     void Start()
     {
@@ -207,7 +209,11 @@ public class Player_AimAndShoot : MonoBehaviour
             Flash();
             _shootMuzzleVFX.SendEvent("OnPlay");
             _shootMuzzleVFX2.SendEvent("OnPlay");
+            OnShoot?.Invoke();
             SFXManager.Instance.PlaySFXAtPosition(SFXManager.SFXCategoryType.PlayerShootingSFX, transform.position);
+
+
+
             /*
             Ray cameraRay = Camera.main.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             Vector3 targetPoint = Physics.Raycast(cameraRay, out RaycastHit hit, _maxDistance)
@@ -489,7 +495,7 @@ public class Player_AimAndShoot : MonoBehaviour
         if (!_canUseWeapon) { return; }
 
         if (isAim == _rigIsAim)
-            { return; }
+        { return; }
 
         _rigIsAim = isAim;
 
