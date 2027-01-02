@@ -298,22 +298,24 @@ namespace UnityEngine.InputSystem.Samples.RebindUI
 
             var actionWasEnabledPriorToRebind = action.enabled;
 
-            void CleanUp()
-            {
-                action.Enable(); //Modificado: antes decia m_Action.action.Enable() (instancia equivocada)
+        void CleanUp()
+        {
+            action.Enable();
 
-                if (m_RebindCancelButton != null)
-                    m_RebindCancelButton.onClick.RemoveListener(CancelRebind);
+            if (m_RebindText != null)
+                m_RebindText.gameObject.SetActive(false);
 
-                m_RebindOperation?.Dispose();
-                m_RebindOperation = null;
+            if (m_RebindCancelButton != null)
+                m_RebindCancelButton.onClick.RemoveListener(CancelRebind);
 
-                // Restore action enabled state based on state prior to rebind
-                if (actionWasEnabledPriorToRebind)
-                    action.actionMap.Enable();
+            m_RebindOperation?.Dispose();
+            m_RebindOperation = null;
 
-                SaveActionBinding(); //Modificado
-            }
+            if (actionWasEnabledPriorToRebind)
+                action.actionMap.Enable();
+
+            SaveActionBinding();
+        }
 
 
             if (actionWasEnabledPriorToRebind)
@@ -369,13 +371,9 @@ namespace UnityEngine.InputSystem.Samples.RebindUI
                 partName = $"Binding '{action.bindings[bindingIndex].name}'. ";
 
             m_RebindOverlay?.SetActive(true);
+            m_RebindOverlay?.SetActive(true);
             if (m_RebindText != null)
-            {
-                var text = !string.IsNullOrEmpty(m_RebindOperation.expectedControlType)
-                    ? $"{partName}Waiting for {m_RebindOperation.expectedControlType} input..."
-                    : $"{partName}Waiting for input...";
-                m_RebindText.text = text;
-            }
+                m_RebindText.gameObject.SetActive(true);
 
             if (m_RebindCancelButton != null)
             {
@@ -460,6 +458,9 @@ namespace UnityEngine.InputSystem.Samples.RebindUI
         {
             m_RebindOperation?.Dispose();
             m_RebindOperation = null;
+
+            if (m_RebindText != null)
+                m_RebindText.gameObject.SetActive(false);
 
             s_RebindActionUIs.Remove(this);
             if (s_RebindActionUIs.Count == 0)
